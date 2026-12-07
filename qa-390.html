@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>390×844 실측 하네스</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #d8d8d8; font-family: system-ui, sans-serif; }
+  #dev { width: 390px; height: 844px; margin: 0; border: 0; display: block; background: #fff; }
+</style>
+</head>
+<body>
+<iframe id="dev" src="/cardnews-maker/" width="390" height="844"></iframe>
+<script>
+  window.__qa = { console: [], errors: [], unhandled: [] }
+  const f = document.getElementById('dev')
+  function hook() {
+    try {
+      const w = f.contentWindow
+      if (!w || !w.document || !w.console) return
+      const push = (kind) => (...args) => {
+        window.__qa.console.push({ kind, text: args.map((a) => {
+          try { return typeof a === 'string' ? a : JSON.stringify(a) } catch { return String(a) }
+        }).join(' ') })
+      }
+      w.console.error = push('error')
+      w.console.warn = push('warn')
+      w.addEventListener('error', (e) => window.__qa.errors.push(String(e.message || e.error)))
+      w.addEventListener('unhandledrejection', (e) => window.__qa.unhandled.push(String(e.reason)))
+      window.__qa.hooked = true
+      window.__qa.viewport = { iw: w.innerWidth, ih: w.innerHeight, dpr: w.devicePixelRatio }
+    } catch (err) {
+      window.__qa.hookError = String(err)
+    }
+  }
+  f.addEventListener('load', () => { hook(); setTimeout(hook, 300); setTimeout(hook, 1200) })
+</script>
+</body>
+</html>
